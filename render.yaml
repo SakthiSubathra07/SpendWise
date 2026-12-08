@@ -2,16 +2,13 @@ services:
   - type: web
     name: spendwise
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    startCommand: gunicorn --workers 1 --bind 0.0.0.0:$PORT app:app
     envVars:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        value: sqlite:////var/data/spendwise.db
+        value: sqlite:////tmp/spendwise.db
       - key: FLASK_ENV
         value: production
-    disk:
-      name: spendwise-data
-      mountPath: /var/data
-      sizeGB: 1

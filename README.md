@@ -12,25 +12,26 @@ SpendWise is a student expense tracker built with Flask, SQLite, server-rendered
 - Editable quick-add presets for common student purchases.
 - Filtered CSV transaction exports, light/dark/system themes saved to the account, and responsive layouts.
 
-## Run on Windows PowerShell
+## Run on Windows
 
-From the project directory:
+The easiest option is to run `run.bat` from File Explorer or invoke `run.ps1` by its full path from any PowerShell folder. The script changes to the project directory, creates `.venv` and installs requirements when its virtual environment is missing, sets a development-only `SECRET_KEY` if needed, starts the app, and opens http://127.0.0.1:5000.
+
+From PowerShell in the project directory, either run:
+
+```powershell
+.\run.ps1
+```
+
+or use the manual commands:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-Set a private `SECRET_KEY` in `.env`, then start the server:
-
-```powershell
+$env:SECRET_KEY = "local-development-only"
 .\.venv\Scripts\python.exe app.py
 ```
 
-Open http://127.0.0.1:5000. The default local database is `instance/spendwise.db`. If PowerShell blocks script activation, the commands above work without activating the environment.
-
-To select another local SQLite file, set `DATABASE_URL` in `.env`, for example `sqlite:///instance/spendwise.db`. Relative SQLite paths are resolved from this project directory. `SPENDWISE_DB` remains supported for direct filesystem paths. PostgreSQL URLs are not supported by this SQLite implementation.
+Open http://127.0.0.1:5000. The default local database is `instance/spendwise.db`. To choose another SQLite file, set `DATABASE_URL`, for example `$env:DATABASE_URL = "sqlite:///instance/spendwise.db"`; relative paths resolve from the project directory. `SPENDWISE_DB` remains supported for direct filesystem paths. PostgreSQL URLs are not supported by this SQLite implementation.
 
 ## Tests
 
@@ -40,18 +41,19 @@ To select another local SQLite file, set `DATABASE_URL` in `.env`, for example `
 
 The tests create isolated temporary SQLite databases and do not use the local `instance/spendwise.db`.
 
-## Render deployment
+## Render free-tier deployment
 
-`render.yaml` and `Procfile` provide the Gunicorn start command. The Render blueprint configures `SECRET_KEY`, a SQLite `DATABASE_URL`, and a persistent disk mounted at `/var/data`. Persistent disks require a Render service plan that supports disks; Render's free filesystem is ephemeral and will lose SQLite data on redeploy/restart.
-
-For a persistent-disk deployment, use:
+Connect the GitHub repository to Render and create a free web service (or use the included `render.yaml` blueprint):
 
 ```text
+Root Directory: leave blank (the repository root contains app.py)
 Build command: pip install -r requirements.txt
-Start command: gunicorn --bind 0.0.0.0:$PORT app:app
-DATABASE_URL=sqlite:////var/data/spendwise.db
-SECRET_KEY=<a long randomly generated secret>
+Start command: gunicorn --workers 1 --bind 0.0.0.0:$PORT app:app
+SECRET_KEY: generate a long random secret in Render
+DATABASE_URL: sqlite:////tmp/spendwise.db
 ```
+
+The free service filesystem is ephemeral. Demo data in `/tmp/spendwise.db` can reset when the service restarts or is redeployed; this setup does not attach a persistent disk.
 
 Do not use a PostgreSQL `DATABASE_URL` with this version: the app currently accepts SQLite URLs only. A PostgreSQL deployment requires a database adapter and schema migration that are not included here.
 

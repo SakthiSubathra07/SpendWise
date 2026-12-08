@@ -2248,5 +2248,4 @@ def api_presets_delete(pid):
 init_db()
 
 if __name__ == "__main__":
-    debug = not IS_PROD and os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
-    app.run(debug=debug)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=False)
