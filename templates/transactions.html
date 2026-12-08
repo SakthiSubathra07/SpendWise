@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="hd"><div><h1>Transactions</h1><p class="sub" style="margin-bottom:0">Search, filter, sort and manage every entry.</p></div>
+  <a class="btn ghost" id="export-csv" href="{{ url_for('api_export_csv') }}"><i data-lucide="download"></i>Export CSV</a></div>
+<div class="card" style="margin-bottom:16px"><div class="filters filters-7">
+  <div><label for="q">Search</label><input id="q" placeholder="Search notes or category"></div>
+  <div><label for="c">Category</label><select id="c"><option value="">All</option>
+    {% for t in CATEGORIES.values() %}{% for c in t %}<option>{{ c }}</option>{% endfor %}{% endfor %}</select></div>
+  <div><label for="ty">Type</label><select id="ty"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+  <div><label for="fr">From</label><input id="fr" type="date"></div>
+  <div><label for="to">To</label><input id="to" type="date"></div>
+  <div><label for="mo">Month</label><input id="mo" type="month"></div>
+  <div><label for="so">Sort</label><select id="so">
+    <option value="date_desc">Newest first</option>
+    <option value="date_asc">Oldest first</option>
+    <option value="amount_desc">Highest amount</option>
+    <option value="amount_asc">Lowest amount</option>
+  </select></div>
+</div></div>
+<div class="card">
+  <div class="hd"><h2 id="cnt">Loading…</h2>
+    <button type="button" class="btn ghost" id="clr-f" style="display:none;padding:0 12px" data-act="clr-filters">Clear filters</button></div>
+  <div id="lst"><p class="m">Loading transactions…</p></div>
+  <div id="more-wrap" style="display:none;margin-top:16px;text-align:center">
+    <button type="button" class="btn ghost" id="more-btn" data-act="load-more">Load more</button>
+  </div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card">
+    <div class="hd"><div><h2><i data-lucide="repeat" class="inl"></i>Recurring transactions</h2><p class="m" style="margin:2px 0 0">Auto-added monthly when due.</p></div>
+      <button type="button" class="btn ghost" style="padding:0 12px" data-act="rec-add">+ Add rule</button></div>
+    <div id="rec-list"><p class="m">Loading…</p></div>
+  </div>
+  <div class="card">
+    <div class="hd"><div><h2><i data-lucide="users" class="inl"></i>Friend splits</h2><p class="m" style="margin:2px 0 0">Track who owes whom and settle up.</p></div>
+      <label class="check" style="margin:0;font-size:13px"><input type="checkbox" id="sp-show-settled"> Show settled</label></div>
+    <div id="sp-summary" style="margin-bottom:10px"></div>
+    <div id="sp-list"><p class="m">Loading…</p></div>
+  </div>
+</div>
+<dialog id="rec-dlg" aria-labelledby="rec-title">
+  <form id="rec-form">
+    <div class="hd"><h2 id="rec-title">Add recurring rule</h2>
+      <button type="button" class="ib" data-act="rec-close" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <div class="row2">
+      <div><label for="rec-type">Type</label><select id="rec-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+      <div><label for="rec-dom">Day of month (1–31)</label><input id="rec-dom" type="number" min="1" max="31" value="1" required></div>
+    </div>
+    <label for="rec-cat">Category</label><select id="rec-cat"></select>
+    <label for="rec-amt">Amount (₹)</label><input id="rec-amt" type="number" min="0.01" step="0.01" required>
+    <label for="rec-note">Note (optional)</label><input id="rec-note" maxlength="60" placeholder="e.g. Hostel mess fee">
+    <div id="rec-err" class="err" style="display:none" role="alert"></div>
+    <button class="btn" style="width:100%;margin-top:16px">Save rule</button>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_macros.html" import bar, month_picker with context %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="hd" style="margin-bottom:20px">
+  <div><h1>Budgets</h1><p class="sub" style="margin-bottom:0">Set limits for {{ month_label }} and stay on track.</p></div>
+  {{ month_picker(month, prev_month, next_month, 'budgets') }}
+</div>
+<input type="hidden" id="bm" value="{{ month }}">
+{% if over or month_spent > total %}
+<div class="alert alert-bad" role="alert"><i data-lucide="alert-triangle"></i><div><b>Budget alert:</b>
+  {% if month_spent > total %}monthly budget exceeded. {% endif %}{% if over %}{{ over|join(', ') }} over limit.{% endif %}</div></div>
+{% endif %}
+<div id="alloc-warn" class="alert {{ 'alert-bad' if unallocated_paise < 0 }}" style="{{ '' if unallocated_paise < 0 else 'display:none' }}" role="alert">
+  <i data-lucide="alert-circle"></i>
+  <div id="alloc-warn-txt">{% if unallocated_paise < 0 %}<b>Category limits exceed budget:</b> limits total {{ allocated_paise|inr }}, which is {{ (-unallocated_paise)|inr }} more than your {{ total|inr }} monthly budget.{% endif %}</div>
+</div>
+<div class="card" style="margin-bottom:16px"><div class="hd"><h2>Monthly budget</h2></div>
+  <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+    <div style="flex:1;min-width:160px"><label for="bt" style="margin-top:0">Total budget (₹)</label><input id="bt" type="number" min="1" step="0.01" value="{{ total|rupees }}"></div>
+    <button class="btn" data-act="total">Save budget</button></div>
+  <div style="margin-top:16px">{{ bar(month_spent, total) }}
+    <p class="m">{{ month_spent|inr }} spent · {% if month_spent > total %}<span class="exp">Over by {{ (month_spent - total)|inr }}</span>{% else %}{{ (total - month_spent)|inr }} remaining{% endif %}</p>
+    <p class="m" id="alloc-msg" style="margin-bottom:0">Allocated across categories: {{ allocated_paise|inr }} · {% if unallocated_paise >= 0 %}Remaining unallocated: {{ unallocated_paise|inr }}{% else %}<span class="exp">Over-allocated by {{ (-unallocated_paise)|inr }}</span>{% endif %}</p>
+  </div>
+</div>
+<div class="card"><div class="hd"><h2>Category limits</h2><a href="{{ url_for('settings') }}#categories" class="m">Manage categories →</a></div>
+{% for i in items %}
+  <div style="padding:12px 0;border-top:1px solid var(--line)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="ico" style="--c:{{ i.color }}"><i data-lucide="{{ i.icon }}"></i></div>
+      <div class="grow"><div class="t">{{ i.name }}</div>
+        <div class="m">{{ i.spent|inr }} spent · {% if i.spent > i.limit %}<span class="exp">Over by {{ (i.spent - i.limit)|inr }}</span>{% else %}{{ (i.limit - i.spent)|inr }} left{% endif %}</div></div>
+      <input type="number" min="0" step="0.01" style="width:110px" value="{{ i.limit|rupees }}" data-lim="{{ i.name }}" aria-label="{{ i.name }} limit"></div>
+    <div style="margin-top:10px">{{ bar(i.spent, i.limit, i.color) }}</div></div>
+{% endfor %}</div>
+{% endblock %}

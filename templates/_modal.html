@@ -1,0 +1,28 @@
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="f">
+    <div class="hd"><h2 id="dt">Add transaction</h2>
+      <button type="button" class="ib" data-act="close" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <div class="tog" role="group" aria-label="Transaction type"><button type="button" data-type="expense" class="on" aria-pressed="true">Expense</button><button type="button" data-type="income" aria-pressed="false">Income</button></div>
+    <label for="fa">Amount (₹)</label><input id="fa" type="number" min="0.01" step="0.01" required inputmode="decimal">
+    <label>Category</label><div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+    <label for="fd">Date</label><input id="fd" type="date" required>
+    <label for="fn">Notes</label><input id="fn" maxlength="60" placeholder="e.g. Canteen lunch with friends">
+    <div id="sp-sec" style="margin-top:12px">
+      <label class="check" style="margin-top:0"><input type="checkbox" id="sp-on"> Split this expense with friends</label>
+      <div id="sp-box" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)">
+        <label for="sp-dir" style="margin-top:0">Who paid?</label>
+        <select id="sp-dir">
+          <option value="owed_to_me">I paid — friends owe me</option>
+          <option value="i_owe">A friend paid — I owe them</option>
+        </select>
+        <label for="sp-friends">Friend names (comma-separated)</label>
+        <input id="sp-friends" placeholder="e.g. Rahul, Aman">
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="sp-me" checked> Include me in equal split</label>
+        <div id="sp-preview" class="m" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div id="tx-warn" class="alert" style="display:none;margin:12px 0 0" role="status"></div>
+    <div id="tx-err" class="err" style="display:none" role="alert"></div>
+    <button class="btn" id="tx-save" style="width:100%;margin-top:16px">Save transaction</button>
+  </form>
+</dialog>

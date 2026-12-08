@@ -1,0 +1,118 @@
+{% extends "base.html" %}{% from "_macros.html" import stat, tx_row, bar with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{{ greeting }}, {{ name }}</h1>
+<p class="sub">{% if profile_line %}{{ profile_line }} · {% endif %}Your money snapshot for {{ month_label }}.</p>
+{% if alerts %}
+<div class="alert {{ 'alert-bad' if is_danger_alert }}" role="alert">
+  <i data-lucide="alert-triangle"></i>
+  <div class="grow"><b>Budget alert:</b> {{ alerts|join(' ') }} <a href="{{ url_for('budgets') }}" class="link">Review budgets</a></div>
+</div>
+{% endif %}
+<div class="card" style="margin-bottom:16px;padding:14px 18px">
+  <div class="hd" style="margin-bottom:10px">
+    <h2><i data-lucide="zap" class="inl"></i>Quick add</h2>
+    <button type="button" class="btn ghost" style="padding:0 12px;font-size:13px" data-act="open-presets">Edit presets</button>
+  </div>
+  <div class="quick-bar" id="quick-bar">
+    {% for p in presets %}
+    <button type="button" class="qpill" data-act="quick-add" data-pid="{{ p.id }}" data-cat="{{ p.category }}" data-amt="{{ p.amount_paise }}" data-label="{{ p.label }}">
+      <span class="ico" style="--c:{{ p.color }};width:28px;height:28px;border-radius:8px"><i data-lucide="{{ p.icon }}"></i></span>
+      <span>{{ p.label }}</span>
+      <b>{{ p.amount_paise|inr }}</b>
+    </button>
+    {% else %}
+    <span class="m">No quick presets yet. Tap “Edit presets” to add chai, auto or canteen.</span>
+    {% endfor %}
+  </div>
+</div>
+<div class="grid g4">
+  {{ stat('All-time balance', balance, 'wallet', '', 'All months combined') }}
+  {{ stat('Income this month', income, 'trending-up', 'inc', month_label) }}
+  {{ stat('Expenses this month', expense, 'trending-down', 'exp', month_label) }}
+  {{ stat('Net this month', net_month, 'scale', 'inc' if net_month >= 0 else 'exp', 'Income − expenses') }}
+</div>
+<div class="grid g2">
+  <div class="card"><h2><i data-lucide="calendar-days" class="inl"></i>Safe to spend per day</h2>
+    <div class="big">{{ per_day|inr }}</div>
+    <p class="m">
+      {% if cycle.is_today %}Allowance arrives today! Next cycle: {{ days_left }} days (until {{ cycle.next_date_label }})
+      {% else %}{{ cycle.days_until }} day{{ '' if cycle.days_until == 1 else 's' }} until next allowance ({{ cycle.next_date_label }}){% endif %}
+      · {% if cycle_remaining >= 0 %}{{ cycle_remaining|inr }} allowance left this cycle{% else %}<span class="exp">allowance exceeded by {{ (-cycle_remaining)|inr }}</span>{% endif %}
+      · {% if remaining >= 0 %}{{ remaining|inr }} monthly budget left{% else %}<span class="exp">budget exceeded by {{ (-remaining)|inr }}</span>{% endif %}
+    </p></div>
+  <div class="card"><h2><i data-lucide="lightbulb" class="inl"></i>Student tip</h2><p style="margin:10px 0 0">{{ tip }}</p></div>
+</div>
+<div class="grid g21">
+  <div class="card"><div class="hd"><h2>Spending overview</h2>
+    <div class="seg" data-seg="ov"><button data-v="d" class="on" aria-pressed="true">Daily</button><button data-v="m" aria-pressed="false">Monthly</button></div></div>
+    <div class="ch"><canvas id="c1" role="img" aria-label="Daily or monthly spending chart"></canvas><div id="c1-empty" class="empty-ch" style="display:none">No spending recorded yet.</div></div></div>
+  <div class="card"><h2 style="margin-bottom:14px">By category</h2>
+    <div class="ch"><canvas id="c2" role="img" aria-label="Expenses by category chart"></canvas>{% if not data.cats %}<div class="empty-ch">No expenses this month yet.</div>{% endif %}</div></div>
+</div>
+<div class="grid g21">
+  <div class="card"><div class="hd"><h2>Recent transactions</h2><a href="{{ url_for('transactions') }}" class="m">View all</a></div>
+    {% for t in recent %}{{ tx_row(t) }}{% else %}<p class="m">No transactions yet. Tap “Add Transaction” to log your first one.</p>{% endfor %}</div>
+  <div style="display:grid;gap:16px;align-content:start">
+    <div class="card"><h2>Monthly budget</h2>
+      <div class="big">{{ pct }}%</div>
+      {{ bar(expense, total) }}
+      <p class="m">{{ expense|inr }} of {{ total|inr }} spent ·
+        {% if expense > total %}<span class="exp">Over by {{ (expense - total)|inr }}</span>{% else %}{{ (total - expense)|inr }} left{% endif %}</p>
+      <a href="{{ url_for('budgets') }}" class="m">Manage budgets →</a></div>
+    <div class="card">
+      <div class="hd"><h2><i data-lucide="piggy-bank" class="inl"></i>Savings goals</h2>
+        <button type="button" class="btn ghost" style="padding:0 12px;font-size:13px" data-act="goal-add">+ Goal</button></div>
+      {% for g in goals %}
+      <div class="goal-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+          <div class="grow"><div class="t">{{ g.name }}</div>
+            <div class="m">{{ g.saved_paise|inr }} of {{ g.target_paise|inr }}{% if g.deadline %} · Due {{ g.deadline|dshort }}{% endif %}</div></div>
+          <button type="button" class="btn ghost" style="padding:0 10px;font-size:13px" data-act="goal-contrib" data-id="{{ g.id }}" data-name="{{ g.name }}">+ Add</button>
+          <button type="button" class="ib" data-act="goal-del" data-id="{{ g.id }}" data-name="{{ g.name }}" aria-label="Delete {{ g.name }}"><i data-lucide="trash-2"></i></button>
+        </div>
+        {{ bar(g.saved_paise, g.target_paise, label=g.name ~ ' savings progress') }}
+      </div>
+      {% else %}
+      <p class="m" style="margin-bottom:0">No savings goals yet. Save for a trip, laptop or fest!</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<dialog id="goal-dlg" aria-labelledby="goal-title">
+  <form id="goal-form">
+    <div class="hd"><h2 id="goal-title">New savings goal</h2>
+      <button type="button" class="ib" data-act="goal-close" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <label for="gn">Goal name</label><input id="gn" maxlength="40" required placeholder="e.g. Semester trip">
+    <label for="gt">Target amount (₹)</label><input id="gt" type="number" min="1" step="0.01" required>
+    <label for="gd">Deadline (optional)</label><input id="gd" type="date">
+    <div id="goal-err" class="err" style="display:none" role="alert"></div>
+    <button class="btn" style="width:100%;margin-top:16px">Create goal</button>
+  </form>
+</dialog>
+<dialog id="goal-contrib-dlg" aria-labelledby="gc-title">
+  <form id="goal-contrib-form">
+    <div class="hd"><h2 id="gc-title">Add to goal</h2>
+      <button type="button" class="ib" data-act="gc-close" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <label for="gc-amt">Contribution amount (₹)</label><input id="gc-amt" type="number" min="0.01" step="0.01" required>
+    <div id="gc-err" class="err" style="display:none" role="alert"></div>
+    <button class="btn" style="width:100%;margin-top:16px">Save contribution</button>
+  </form>
+</dialog>
+<dialog id="preset-dlg" aria-labelledby="preset-title">
+  <div class="hd"><h2 id="preset-title">Quick-add presets</h2>
+    <button type="button" class="ib" data-act="preset-close" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <div id="preset-list"></div>
+  <form id="preset-form" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+    <h2 style="margin-bottom:6px">Add preset</h2>
+    <div class="row2">
+      <div><label for="pr-lbl">Label</label><input id="pr-lbl" maxlength="24" required placeholder="e.g. Coffee"></div>
+      <div><label for="pr-amt">Amount (₹)</label><input id="pr-amt" type="number" min="0.01" step="0.01" required></div>
+    </div>
+    <label for="pr-cat">Category</label>
+    <select id="pr-cat">{% for c in CATEGORIES['expense'] %}<option>{{ c }}</option>{% endfor %}</select>
+    <div id="pr-err" class="err" style="display:none" role="alert"></div>
+    <button type="submit" class="btn" style="width:100%;margin-top:14px">Add preset</button>
+  </form>
+</dialog>
+{% endblock %}

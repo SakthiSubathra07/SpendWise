@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="{{ user.theme if user and user.theme != 'system' else '' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}{% endblock %} · SpendWise</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-page="{{ page }}">
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo"><i data-lucide="wallet"></i></span>SpendWise</div>
+    <button class="btn addbtn" data-act="add"><i data-lucide="plus"></i>Add Transaction</button>
+    <nav>
+      {% for key, label, icon in nav %}
+      <a href="{{ url_for(key) }}" class="{{ 'on' if page == key }}" {% if page == key %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i><span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="user">
+      <span class="avatar">{{ name[:1]|upper }}</span>
+      <div class="grow"><div class="t">{{ name }}</div><div class="m">{{ user.year or 'Student' }}</div></div>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="ib" aria-label="Log out" title="Log out"><i data-lucide="log-out"></i></button></form>
+    </div>
+  </aside>
+  <main>{% block content %}{% endblock %}</main>
+</div>
+{% include "_modal.html" %}
+<dialog id="confirm-dlg" aria-labelledby="cf-title">
+  <div class="hd"><h2 id="cf-title">Are you sure?</h2>
+    <button type="button" class="ib" data-act="cf-no" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <p id="cf-msg" class="m" style="margin-top:0"></p>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button type="button" class="btn ghost" style="flex:1" data-act="cf-no">Cancel</button>
+    <button type="button" class="btn" id="cf-yes" style="flex:1" data-act="cf-yes">Confirm</button>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<script>window.CFG = {{ cfg|tojson }}; window.DATA = {{ data|tojson }};</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

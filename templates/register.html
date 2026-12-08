@@ -1,0 +1,34 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block form %}
+<h1 style="font-size:26px">Create your student account</h1><p class="sub">Takes a minute. We’ll set up budgets from your allowance.</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('register', next=request.args.get('next')) }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label for="name" style="margin-top:0">Your name</label><input id="name" name="name" required maxlength="40" value="{{ f.get('name', '') }}" autofocus>
+  <label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" value="{{ f.get('email', '') }}">
+  <label for="password">Password (8+ characters)</label>
+  <div class="pw-wrap"><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+    <button type="button" class="ib pw-eye" data-pw-toggle aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button></div>
+  <div class="row2">
+    <div><label for="college">College (optional)</label><input id="college" name="college" maxlength="60" value="{{ f.get('college', '') }}"></div>
+    <div><label for="course">Course (optional)</label><input id="course" name="course" maxlength="60" placeholder="e.g. B.Tech CSE" value="{{ f.get('course', '') }}"></div>
+  </div>
+  <div class="row2">
+    <div><label for="year">Year of study</label><select id="year" name="year"><option value="">Select</option>
+      {% for y in years %}<option {{ 'selected' if f.get('year') == y }}>{{ y }}</option>{% endfor %}</select></div>
+    <div><label for="living">I live in</label><select id="living" name="living">
+      <option value="hostel" {{ 'selected' if f.get('living') == 'hostel' }}>Hostel / PG</option>
+      <option value="home" {{ 'selected' if f.get('living') == 'home' }}>At home</option></select></div>
+  </div>
+  <div class="row2">
+    <div><label for="allowance">Monthly allowance (₹)</label>
+      <input id="allowance" name="allowance" type="number" min="100" step="50" required value="{{ f.get('allowance', '5000') }}"></div>
+    <div><label for="allowance_day">Allowance day (1–31)</label>
+      <input id="allowance_day" name="allowance_day" type="number" min="1" max="31" required value="{{ f.get('allowance_day', '1') }}"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="sample" value="1" {{ 'checked' if f.get('sample') }}> Start with sample data so I can explore (clear it anytime in Settings)</label>
+  <button class="btn" style="width:100%;margin-top:18px">Create account</button>
+</form>
+<p class="m" style="margin-top:18px;text-align:center">Already have an account? <a href="{{ url_for('login', next=request.args.get('next')) }}" class="link">Log in</a></p>
+{% endblock %}

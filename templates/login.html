@@ -1,0 +1,15 @@
+{% extends "auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block form %}
+<h1 style="font-size:26px">Welcome back</h1><p class="sub">Log in to see your spending.</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" value="{{ email }}" autofocus>
+  <label for="password">Password</label>
+  <div class="pw-wrap"><input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="button" class="ib pw-eye" data-pw-toggle aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button></div>
+  <button class="btn" style="width:100%;margin-top:22px">Log in</button>
+</form>
+<p class="m" style="margin-top:18px;text-align:center">New here? <a href="{{ url_for('register', next=request.args.get('next')) }}" class="link">Create a student account</a></p>
+{% endblock %}

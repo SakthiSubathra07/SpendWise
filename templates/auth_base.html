@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{% endblock %} · SpendWise</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="auth">
+<section class="auth-side">
+  <div class="brand"><span class="logo"><i data-lucide="wallet"></i></span>SpendWise</div>
+  <h1>Your pocket money, finally under control.</h1>
+  <ul>
+    <li><span class="ico" style="--c:#D9822B"><i data-lucide="utensils"></i></span>See where canteen, travel and shopping money goes</li>
+    <li><span class="ico" style="--c:#6A5ACD"><i data-lucide="target"></i></span>Budgets built for hostel and campus life</li>
+    <li><span class="ico" style="--c:#3F9B6A"><i data-lucide="piggy-bank"></i></span>Know how much you can safely spend each day</li>
+  </ul>
+</section>
+<main class="auth-main"><div class="auth-card">{% block form %}{% endblock %}</div></main>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<script>
+window.lucide && lucide.createIcons();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pw-toggle]');
+  if (!b) return;
+  const inp = b.parentElement.querySelector('input');
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  b.setAttribute('aria-pressed', String(show));
+  b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  b.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+  window.lucide && lucide.createIcons();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_macros.html" import stat, bar, month_picker with context %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="hd" style="margin-bottom:20px">
+  <div><h1>Analytics</h1><p class="sub" style="margin-bottom:0">Understand your habits for {{ month_label }}.</p></div>
+  {{ month_picker(month, prev_month, next_month, 'analytics') }}
+</div>
+<div class="grid g3">
+  {{ stat('Income', s.income, 'trending-up', 'inc') }}
+  {{ stat('Expenses', s.expense, 'trending-down', 'exp') }}
+  {{ stat('Saved', s.saved, 'wallet') }}
+  {{ stat('Savings rate', s.rate ~ '%', 'target', '', 'No income logged' if not s.income else '') }}
+  {{ stat('Top category', s.top, 'bar-chart-3') }}
+  {{ stat('Daily average', s.avg, 'arrow-left-right') }}
+</div>
+<div class="grid g2">
+  <div class="card"><div class="hd"><h2>Spending</h2>
+    <div class="seg" data-seg="an"><button data-v="w" class="on" aria-pressed="true">Weekly</button><button data-v="m" aria-pressed="false">Monthly</button></div></div>
+    <div class="ch"><canvas id="a1" role="img" aria-label="Weekly or monthly spending chart"></canvas><div id="a1-empty" class="empty-ch" style="display:none">No spending in this period.</div></div></div>
+  <div class="card"><h2 style="margin-bottom:14px">Income vs expenses</h2>
+    <div class="ch"><canvas id="a2" role="img" aria-label="Income and expenses over six months"></canvas><div id="a2-empty" class="empty-ch" style="display:none">No income or expenses in this period.</div></div></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2 style="margin-bottom:14px">Category breakdown</h2>
+    <div class="ch" style="height:200px"><canvas id="a3" role="img" aria-label="Expense categories in {{ month_label }}"></canvas>{% if not cats %}<div class="empty-ch">No expenses in {{ month_label }}.</div>{% endif %}</div>
+    {% for c in cats %}<div style="margin-top:12px"><div style="display:flex;justify-content:space-between"><span>{{ c.name }}</span>
+      <span class="m">{{ c.value|inr }} · {{ (c.value / s.expense * 100)|round|int if s.expense else 0 }}%</span></div>{{ bar(c.value, s.expense, c.color) }}</div>
+    {% else %}<p class="m">No expenses in {{ month_label }} yet.</p>{% endfor %}</div>
+  <div class="card"><h2 style="margin-bottom:14px">Spending trend (8 weeks)</h2>
+    <div class="ch"><canvas id="a4" role="img" aria-label="Weekly spending trend over eight weeks"></canvas><div id="a4-empty" class="empty-ch" style="display:none">No spending in the last 8 weeks.</div></div></div>
+</div>
+{% endblock %}

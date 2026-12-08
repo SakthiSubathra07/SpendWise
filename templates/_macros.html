@@ -1,0 +1,28 @@
+{% macro ico(type, cat) %}{% set m = CATEGORIES[type].get(cat, {'icon': 'circle', 'color': '#7A7087'}) %}<div class="ico" style="--c:{{ m.color }}"><i data-lucide="{{ m.icon }}"></i></div>{% endmacro %}
+
+{% macro stat(label, value, icon, cls='', hint='') %}
+<div class="card stat"><div class="l"><i data-lucide="{{ icon }}"></i>{{ label }}</div>
+<div class="v {{ cls }}">{% if value is number %}{{ value|inr }}{% else %}{{ value }}{% endif %}</div>
+{% if hint %}<div class="m" style="margin-top:4px">{{ hint }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro month_picker(month, prev_month, next_month, endpoint) %}
+<div class="mpick">
+  <a class="ib" href="{{ url_for(endpoint, month=prev_month) }}" aria-label="Previous month" title="Previous month"><i data-lucide="chevron-left"></i></a>
+  <input type="month" value="{{ month }}" data-mpick="{{ url_for(endpoint) }}" aria-label="Select month">
+  <a class="ib" href="{{ url_for(endpoint, month=next_month) }}" aria-label="Next month" title="Next month"><i data-lucide="chevron-right"></i></a>
+</div>
+{% endmacro %}
+
+{% macro tx_row(t) %}
+<div class="row">
+  {{ ico(t.type, t.category) }}
+  <div class="grow"><div class="t">{{ t.note or t.category }}</div><div class="m">{{ t.category }} · {{ t.date|dshort }}</div></div>
+  <div class="{{ 'inc' if t.type == 'income' else 'exp' }}">{{ '+' if t.type == 'income' else '−' }}{{ t.amount_paise|inr }}</div>
+</div>
+{% endmacro %}
+
+{% macro bar(spent, limit, color='', label='Budget progress') %}
+{% set pct = [100, (spent / limit * 100) if limit else (100 if spent > 0 else 0)]|min %}
+<div class="bar" role="progressbar" aria-label="{{ label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct|round|int }}"><i class="{{ 'warn' if spent > limit }}" style="width:{{ pct }}%{{ ';background:' ~ color if color and spent <= limit }}"></i></div>
+{% endmacro %}
